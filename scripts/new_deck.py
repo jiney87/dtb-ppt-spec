@@ -21,8 +21,9 @@ import sys
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
-from pptx.util import Pt
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Emu, Pt
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -33,6 +34,12 @@ BLUE = RGBColor(0x00, 0x84, 0xD5)
 BLACK = RGBColor(0x00, 0x00, 0x00)
 GRAY = RGBColor(0x7F, 0x7F, 0x7F)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+# 允许为空的占位框类型；其余空占位框必须删（规范 G7）
+KEEP_PH = ("TITLE", "SLIDE_NUMBER", "DATE", "FOOTER", "HEADER")
+
+SEC_TXT_W = 800            # 章节页标题可用宽度（38.5pt 约容 15 字，16 字以内单行）
+SEC_BAR_T = 398            # 章节页分隔横杠 y（固定，不随标题行数浮动）
 
 # 深底版式 → 该页文字必须用白色（规范 §3.5）
 # 间隔页整页是品牌蓝底图（实测 #048ACE），品牌蓝字/灰字在上面都不可读
@@ -123,6 +130,34 @@ def add_page_number(slide, layout, color="7F7F7F"):
             return
 
 
+def drop_empty_placeholders(slide):
+    """删掉没写字的占位框。
+
+    版式自带的内容占位框（正文页1 的 OBJECT 占位框整幅覆盖版心）如果不用，
+    PowerPoint 与在线预览会一直显示虚线框 + 版式继承的「点击编辑正文及添加图表
+    和视频等」提示语，交付件看起来像没做完（规范 G7）。
+    """
+    for sh in list(slide.shapes):
+        if not sh.is_placeholder:
+            continue
+        if any(str(sh.placeholder_format.type).startswith(k) for k in KEEP_PH):
+            continue
+        if sh.has_text_frame and sh.text_frame.text.strip():
+            continue
+        if sh.has_table:
+            continue
+        sh._element.getparent().remove(sh._element)
+
+
+def widen(sh, left, top, width, height):
+    """改占位框几何：四项必须一起给。
+
+    只设 left / width 会新建 xfrm 并把 top 置 0，标题会跳到页面左上角。
+    """
+    sh.left, sh.top = Emu(int(left * 9525)), Emu(int(top * 9525))
+    sh.width, sh.height = Emu(int(width * 9525)), Emu(int(height * 9525))
+
+
 def placeholders(slide):
     return [sh for sh in slide.shapes if sh.is_placeholder]
 
@@ -180,12 +215,15 @@ def main():
     s = prs.slides.add_slide(L["封面"])
     ph = [p for p in placeholders(s) if str(p.placeholder_format.type).startswith("BODY")]
     ph.sort(key=lambda p: (p.width or 0), reverse=True)   # 宽的是主标题
-    if ph:
-        write(ph[0].text_frame, o.title.split("\\n"), 18, True, BLUE, space_after=0)
-    if len(ph) > 1 and o.subtitle:
-        write(ph[1].text_frame, o.subtitle, 16, True, BLACK, space_after=0)
+    if ph:                          # 主标题写进占位框，48 pt（规范 §2.1）
+        widen(ph[0], 555, 466, 700, 102)
+        write(ph[0].text_frame, o.title.split("\\n"), 48, True, BLUE, space_after=0)
+    if len(ph) > 1 and o.subtitle:  # 副行与标题同左起点，24 pt
+        widen(ph[1], 555, 575, 700, 72)
+        write(ph[1].text_frame, o.subtitle, 24, True, BLACK, space_after=0)
     if len(ph) > 2 and o.date:
-        write(ph[2].text_frame, o.date, 10, False, GRAY, space_after=0)
+        write(ph[2].text_frame, o.date, 14, False, GRAY, space_after=0)
+    drop_empty_placeholders(s)
     pages.append("封面")
 
     sections = [x.strip() for x in o.sections.split("|") if x.strip()]
@@ -208,6 +246,7 @@ def main():
                 r2 = p_.add_run(); r2.text = "    " + sec
                 set_font(r2, 14, False, BLACK)
         add_page_number(s, L["正文页1"])
+        drop_empty_placeholders(s)
         pages.append("目录")
 
     # 3) 章节页 + 正文页
@@ -215,21 +254,35 @@ def main():
         s = prs.slides.add_slide(L["间隔页"])
         t = title_of(s)
         if t is not None:
+            # 标题框加宽 + 底部对齐：长标题最多 2 行，整体停在横杠上方（规范 §2.3，C7）
+            widen(t, (1280 - SEC_TXT_W) / 2, 200, SEC_TXT_W, SEC_BAR_T - 12 - 200)
+            t.text_frame.word_wrap = True
+            t.text_frame.vertical_anchor = MSO_ANCHOR.BOTTOM
             # 间隔页是整页品牌蓝底，标题必须白色（规范 §2.3 / §3.5）
             write(t.text_frame, sec, 38.5, True, DARK_LAYOUTS["间隔页"],
                   align=PP_ALIGN.CENTER, space_after=0)
+            bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Emu(int(610 * 9525)),
+                                     Emu(int(SEC_BAR_T * 9525)), Emu(int(60 * 9525)),
+                                     Emu(int(3 * 9525)))
+            bar.fill.solid()
+            bar.fill.fore_color.rgb = RGBColor.from_string("FFFFFF")
+            bar.line.fill.background()
+            bar.shadow.inherit = False
         add_page_number(s, L["间隔页"], "FFFFFF")
+        drop_empty_placeholders(s)
         pages.append(f"间隔页·{sec}")
         for _ in range(max(1, o.body)):
             s = prs.slides.add_slide(L["正文页1"])
             write(title_of(s).text_frame, "【页标题】写结论，≤26字", 24, True, BLUE, space_after=0)
             add_page_number(s, L["正文页1"])
+            drop_empty_placeholders(s)
             pages.append("正文页")
 
     if not sections:
         s = prs.slides.add_slide(L["正文页1"])
         write(title_of(s).text_frame, "【页标题】写结论，≤26字", 24, True, BLUE, space_after=0)
         add_page_number(s, L["正文页1"])
+        drop_empty_placeholders(s)
         pages.append("正文页")
 
     # 4) 结语页

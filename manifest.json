@@ -1,60 +1,75 @@
 {
   "spec_id": "dtb-ppt-spec",
-  "version": "2.1.0",
-  "released_at": "2026-11-02",
+  "version": "2.5.0",
+  "released_at": "2026-12-06",
   "channel": "stable",
-  "notes": "修正间隔页（深底品牌蓝底图）字色：标题/页码/装饰线改白，新增 G6 与 §3.5 对比度规则、C2/C3 检查项",
+  "notes": "新增逐页判断卡、按逻辑与关系筛选展现方法、可追溯的本地模板积累；保持伊利母版与原格式阈值",
   "files": [
     {
       "path": "skill/SKILL.md",
-      "sha256": "321daada8ef186615fb2a49b44e89a6d467a86c931a741ba7ae6d66cffb519ce",
-      "size": 10742,
+      "sha256": "d8351b52434d98192a0fb80d010d0c8a335522074fdf3a796912ff5b7fc50a33",
+      "size": 16183,
       "dest": "SKILL.md"
     },
     {
       "path": "references/changelog.md",
-      "sha256": "b463c4b75ee8aff44cb7568fbe4d9d7c45401e9f4c52cfaced666e3155fe5ec5",
-      "size": 13792
+      "sha256": "37e5d1c5c66fe3c8060f8c078ed1d44b4479b1b19e7ceb230c6bdc195b05a478",
+      "size": 21794
     },
     {
       "path": "references/component-library.md",
-      "sha256": "bf6abbb5845fdd4882dde96a17ee249653622f499de2b6639180472b29871915",
-      "size": 3241
+      "sha256": "2e40d5a0338e62efe763b56d0189b01f5f916907aec3e4a2a9e991457fb7d10c",
+      "size": 3594
     },
     {
       "path": "references/ppt-format-spec.md",
-      "sha256": "a8e2b19f70ab9a0a7b9269bc6b3665f68ad552f128411f2f475343cb2883b657",
-      "size": 28705
+      "sha256": "762d09d4b787e128b3426b10514354ec14328928f8a78489abfc90324f87e78f",
+      "size": 35964
     },
     {
       "path": "scripts/apply_format.py",
-      "sha256": "9d90581a5f4d12c9a01ea9ae526ad15bba52695e2ef056c1f46bd482d143f9a6",
-      "size": 17838
+      "sha256": "b75ad05bf87323a3a81b1217ae52e6fb0273a92025ad787865ceb17b35335f41",
+      "size": 17844
     },
     {
       "path": "scripts/new_deck.py",
-      "sha256": "91b8460eeab2888143a154632de5ff36e895430a866c5e7b66af5d7616a417e6",
-      "size": 9644
+      "sha256": "dbec30a1115c3ee9042deb0c12bef126bed8eb132d8bbdc8f138e07abffcb333",
+      "size": 12203
     },
     {
       "path": "scripts/ppt_format_check.py",
-      "sha256": "bc2e24af4862bc443a18affed261f7fbe72e84a11c693f6256371ae16bee5cc4",
-      "size": 12244
+      "sha256": "e3fc0182e85ceb30975fdd07ba03a6d822cab0ac4b6bc1d1a5f9a4a7d7875dae",
+      "size": 22297
     },
     {
       "path": "scripts/sync_rules.py",
-      "sha256": "ebf3a2b0f61741a32297f941a030f9e12fa53378e80b7254a340a75677774936",
-      "size": 9575
+      "sha256": "1d39df3d5d8f69602d7edd8377f5a9fe9add85e8b468c63bb74c2903633ae193",
+      "size": 12425
     },
     {
       "path": "scripts/validate_release.py",
-      "sha256": "1f0844e903880042547517a2419ae512ca97c00baf65adbba6524316697d2740",
-      "size": 3565
+      "sha256": "2d342cdc44815a23d4aa41d332bc21a57aebc52f28939311c97f89b4ef3a0233",
+      "size": 3564
     },
     {
       "path": "assets/company-template.pptx",
       "sha256": "73369b887cf190f8c6a140fa6dbe243dcb6f562fd2ca9a06be803b5039f2132f",
       "size": 1498193
+    },
+    {
+      "path": "references/page-selection.md",
+      "size": 5769,
+      "sha256": "e93b98fbc3016251cfc2cbf2db9577da43e5ef653533edf797da967e95cab56f"
+    },
+    {
+      "path": "references/page-library-schema.md",
+      "size": 3924,
+      "sha256": "1d0b5e30a7da9001a316343dff8498f2241bbfb58c7d3e3e7345e27212afd06d"
+    },
+    {
+      "path": "scripts/page_library.py",
+      "size": 11633,
+      "sha256": "ae94a7668fea7e8a7b5ccdc006acefbeee231e75cdca4999944f2200e1731f61"
     }
   ]
 }

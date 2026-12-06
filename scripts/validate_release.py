@@ -25,7 +25,7 @@ def validate(check_manifest=True):
     subprocess.run([sys.executable, "-m", "pyflakes", *map(str, scripts)], check=True)
     for name in ["references/ppt-format-spec.md", "skill/SKILL.md"]:
         source = (ROOT / name).read_text()
-        for pattern in [r"28\s*[/·]\s*15\s*[/·]\s*12", r"(?:12|15|32|48)\s*pt", r"(?:只有|仅用).*三档"]:
+        for pattern in [r"28\s*[/·]\s*15\s*[/·]\s*12", r"(?:12|15|32)\s*pt", r"(?:只有|仅用).*三档"]:
             if re.search(pattern, source):
                 raise ValueError(f"{name}: obsolete rule {pattern}")
     with tempfile.TemporaryDirectory() as tmp:
@@ -34,7 +34,7 @@ def validate(check_manifest=True):
         def run(script, *args):
             return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args],
                                   check=True, capture_output=True, text=True).stdout
-        run("new_deck.py", deck, "--title", "发布验证 Release 2027",
+        run("new_deck.py", deck, "--title", "发布验证 Release",
             "--subtitle", "测试", "--date", "2026年11月", "--sections", "一、经营")
         result = run("ppt_format_check.py", deck, "--brief")
         if "合计 0 处待修" not in result:
@@ -52,7 +52,7 @@ def validate(check_manifest=True):
         assert apply_format.map_size(15.5) == (16.0, True, True)     # 吸附·放大
         assert apply_format.map_size(10.5) == (10.0, False, True)    # 吸附·缩小
         assert apply_format.map_size(15) == (14.0, False, True)      # 等距取小
-        assert apply_format.map_size(44) == (38.5, False, True)      # 超大并入最大层级
+        assert apply_format.map_size(44) == (48.0, True, True)       # 44 距 48 更近（封面档）
         assert apply_format.map_size(15.5, snap=False) == (None, False, False)
         assert apply_format.map_size(3) == (None, False, False)      # 低于 5 pt 不猜
         assert apply_format.map_size(72) == (None, False, False)     # 高于 60 pt 不猜

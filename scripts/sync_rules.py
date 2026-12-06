@@ -7,9 +7,11 @@
   python3 sync_rules.py --check     # 只查版本（快，1 次请求）
   python3 sync_rules.py --update    # 落后则下载更新（幂等，已最新则空转）
   python3 sync_rules.py --status    # 看本地版本与文件指纹
+  python3 sync_rules.py --from-dir <本地仓库副本>   # 用本地仓库装规则（改完未推送时）
 
 输出（供 Agent 解析）：
   RULE_CHECK=latest   version=1.0.0
+  RULE_CHECK=ahead    local=2.2.0 remote=2.1.0   # 本地领先远端（规则已改、尚未发布）
   RULE_CHECK=outdated local=1.0.0 remote=1.0.1 files=2
   RULE_CHECK=updated  version=1.0.1 files=2 backup=...
   RULE_CHECK=offline  local=1.0.0 reason=...
@@ -119,6 +121,14 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def vtuple(v):
+    """把 X.Y.Z 变成可比较元组；非法值当作最低。"""
+    try:
+        return tuple(int(x) for x in str(v).strip().split("."))
+    except Exception:
+        return (0,)
+
+
 def load_state():
     if os.path.exists(STATE):
         try:
@@ -197,6 +207,12 @@ def cmd_check(verbose=True):
             print(f"RULE_CHECK=latest version={remote_v} released={man.get('released_at')}")
         return 0
 
+    if local_v and remote_v and vtuple(local_v) > vtuple(remote_v):
+        if verbose:
+            print(f"RULE_CHECK=ahead local={local_v} remote={remote_v} "
+                  f"（本地规则已改、尚未发布，按本地执行；发布后 status 自动转 latest）")
+        return 0
+
     if verbose:
         print(f"RULE_CHECK=outdated local={local_v or 'none'} remote={remote_v} files={len(changed)}")
         print(f"   notes: {man.get('notes', '')}")
@@ -218,6 +234,9 @@ def cmd_update():
         return 0 if local_v else 3
 
     remote_v = man.get("version")
+    if local_v and remote_v and vtuple(local_v) > vtuple(remote_v):
+        print(f"RULE_CHECK=ahead local={local_v} remote={remote_v}（本地领先，不覆盖）")
+        return 0
     files = man.get("files", [])
     need = [
         f for f in files
@@ -272,11 +291,58 @@ def cmd_update():
     return 0
 
 
+def cmd_from_dir(src):
+    """用本地仓库副本安装规则（改动已提交、尚未推送时用）。"""
+    src = os.path.abspath(os.path.expanduser(src))
+    mpath = os.path.join(src, "manifest.json")
+    if not os.path.exists(mpath):
+        print(f"RULE_CHECK=error reason={mpath} 不存在")
+        return 2
+    man = json.load(open(mpath, encoding="utf-8"))
+    st = load_state()
+    if st.get("version"):
+        backup = os.path.join(SKILL_DIR, ".backup", st["version"])
+        for f in man.get("files", []):
+            cur = local_path(f)
+            if os.path.exists(cur):
+                dst = os.path.join(backup, rel_dest(f))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(cur, dst)
+    done = []
+    for f in man.get("files", []):
+        srcp = os.path.join(src, f["path"])
+        if not os.path.exists(srcp):
+            print(f"RULE_CHECK=error reason=缺文件 {f['path']}")
+            return 2
+        blob = open(srcp, "rb").read()
+        if sha(blob) != f["sha256"]:
+            print(f"RULE_CHECK=error reason={f['path']} 校验和不符（manifest 未重算？）")
+            return 2
+        dst = local_path(f)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, "wb").write(blob)
+        done.append(f["path"])
+    save_state({
+        "version": man.get("version"),
+        "released_at": man.get("released_at"),
+        "synced_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "source": f"local:{src}",
+        "files": [{"path": f["path"], "dest": f.get("dest"), "sha256": f["sha256"],
+                   "size": f["size"]} for f in man.get("files", [])],
+    })
+    print(f"RULE_CHECK=installed version={man.get('version')} files={len(done)}")
+    return 0
+
+
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "--check"
     if arg == "--status":
         sys.exit(cmd_status())
     elif arg == "--update":
         sys.exit(cmd_update())
+    elif arg == "--from-dir":
+        if len(sys.argv) < 3:
+            sys.exit("用法：sync_rules.py --from-dir <本地仓库副本>")
+        sys.exit(cmd_from_dir(sys.argv[2]))
     else:
         sys.exit(cmd_check())
