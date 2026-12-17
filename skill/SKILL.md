@@ -1,7 +1,8 @@
 ---
 name: dtb-ppt-spec
-description: PPT 默认伊利模板、页面逻辑判断、展现方法库与输出规范的唯一入口。凡是要新建/生成 PPT、检查或改版 PPT、选择页面结构/图表/框架元素、统一字体字号色板版式、或询问"PPT 该用什么模板/组件/字号/颜色"时使用。用户未明确指定模板时必须使用伊利默认模板 assets/company-template.pptx；咨询式组件库只提供可复用元素和专业规范，不替代模板。
-agent_created: true
+description: PPT 文字精炼、图片美化、图表处理、布局优化、整稿审查、默认伊利模板、页面逻辑判断、展现方法库与输出规范的唯一入口。凡是要新建/生成 PPT、检查或改版 PPT、选择页面结构/图表/框架元素、统一字体字号色板版式、或询问"PPT 该用什么模板/组件/字号/颜色"时使用。用户未明确指定模板时必须使用伊利默认模板 assets/company-template.pptx；咨询式组件库只提供可复用元素和专业规范，不替代模板。
+metadata:
+  agent_created: "true"
 ---
 
 # PPT 输出规范（默认模板：伊利公司模板；独立咨询式组件库）
@@ -29,6 +30,10 @@ python3 "$SK/scripts/sync_rules.py" --check
 
 同步后必须**重新读取** `references/ppt-format-spec.md`，不能凭记忆沿用旧规则。
 `--check` 只发 1 次请求，不要为省一步而跳过。
+
+## 0.1 先选任务范围（v2.6）
+
+核对版本后，制作、改稿或审稿先读 [制作流程](references/workflow.md)，按需加载专业步骤。只问规范可直接查对应条款。单项请求只完成指定范围，混合请求区分修改和建议。沿用一份 page-plan.json 记录输入和版本，使用 [预检说明](references/workflow/check.md) 校验声明，最后以实际文件及渲染复核。普通任务可由一个执行者完成，协作时只由总控写最终文件。
 
 ## 1. 模板与组件库：强制分离
 
@@ -167,7 +172,7 @@ python3 "$SK/scripts/sync_rules.py" --check    # 应返回 latest
 
 1. 改本地仓库副本 `工具/dtb-ppt-spec/`（`references/`、`scripts/`、`skill/SKILL.md`；换模板则替换 `assets/company-template.pptx`）
 2. 更新 `references/changelog.md`
-3. 先用 `python3 "$SK/scripts/sync_rules.py" --from-dir 工具/dtb-ppt-spec` 装到本机（校验 manifest sha 后复制 10 个文件并写状态），让改动**当次就生效**；远端未推送时 `--check` 返回 `ahead`，不会把本地回滚
+3. 先用 `python3 "$SK/scripts/sync_rules.py" --from-dir 工具/dtb-ppt-spec` 装到本机（校验 manifest sha 后复制受管文件并写状态），让改动**当次就生效**；远端未推送时 `--check` 返回 `ahead`，不会把本地回滚
 4. 发布前安装 python-pptx、pyflakes，执行 `python3 scripts/validate_release.py --skip-manifest`；更新 manifest 版本和所有运行文件的 size/sha256 后执行 `python3 scripts/validate_release.py`，通过后将内容与清单一起提交并推送（详见仓库 README）。
 5. 各设备下次 `--check` 返回 `outdated`，`--update` 自动追平（模板一并更新）
 

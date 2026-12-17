@@ -1,20 +1,20 @@
 {
   "spec_id": "dtb-ppt-spec",
-  "version": "2.5.0",
-  "released_at": "2026-12-06",
+  "version": "2.6.0",
+  "released_at": "2026-12-17",
   "channel": "stable",
-  "notes": "新增逐页判断卡、按逻辑与关系筛选展现方法、可追溯的本地模板积累；保持伊利母版与原格式阈值",
+  "notes": "模块化制作、文字精炼、图片与图表处理、布局和视觉精修、逐页预检与终审。保留旧版选版接口与公司模板。",
   "files": [
     {
       "path": "skill/SKILL.md",
-      "sha256": "d8351b52434d98192a0fb80d010d0c8a335522074fdf3a796912ff5b7fc50a33",
-      "size": 16183,
+      "sha256": "f176d6a8e3da726b48500885aafe3dc3600af01545d30a1b361af6692cb927c4",
+      "size": 16777,
       "dest": "SKILL.md"
     },
     {
       "path": "references/changelog.md",
-      "sha256": "37e5d1c5c66fe3c8060f8c078ed1d44b4479b1b19e7ceb230c6bdc195b05a478",
-      "size": 21794
+      "sha256": "a8a22a72a26e9b1e004f0e8be198799f3fc60c942dcdec04943e4aafa769e1fe",
+      "size": 23562
     },
     {
       "path": "references/component-library.md",
@@ -23,13 +23,13 @@
     },
     {
       "path": "references/ppt-format-spec.md",
-      "sha256": "762d09d4b787e128b3426b10514354ec14328928f8a78489abfc90324f87e78f",
+      "sha256": "92e5f956f08c00d3c16cd6a90aeea891fb94495621b642b0c19c34a6b933f576",
       "size": 35964
     },
     {
       "path": "scripts/apply_format.py",
-      "sha256": "b75ad05bf87323a3a81b1217ae52e6fb0273a92025ad787865ceb17b35335f41",
-      "size": 17844
+      "sha256": "212bc290970acd73ad35ab2d9d33e99468993c8a726eaf6d3cc83a79632b6cb2",
+      "size": 18473
     },
     {
       "path": "scripts/new_deck.py",
@@ -38,8 +38,8 @@
     },
     {
       "path": "scripts/ppt_format_check.py",
-      "sha256": "e3fc0182e85ceb30975fdd07ba03a6d822cab0ac4b6bc1d1a5f9a4a7d7875dae",
-      "size": 22297
+      "sha256": "b1fd9334b34efca2bf642d576264109636f23e0efbfef8868e4f216f02599a7a",
+      "size": 23184
     },
     {
       "path": "scripts/sync_rules.py",
@@ -48,8 +48,8 @@
     },
     {
       "path": "scripts/validate_release.py",
-      "sha256": "2d342cdc44815a23d4aa41d332bc21a57aebc52f28939311c97f89b4ef3a0233",
-      "size": 3564
+      "sha256": "0442b2fc68616397661eaf1eca6d09b0b3b774617dd7882035ae2eb8c4b397fe",
+      "size": 4146
     },
     {
       "path": "assets/company-template.pptx",
@@ -58,8 +58,8 @@
     },
     {
       "path": "references/page-selection.md",
-      "size": 5769,
-      "sha256": "e93b98fbc3016251cfc2cbf2db9577da43e5ef653533edf797da967e95cab56f"
+      "size": 5908,
+      "sha256": "71e97ad31e6dd25d22aa5527602021200e0378d0446a768f84fa417a9af390f5"
     },
     {
       "path": "references/page-library-schema.md",
@@ -70,6 +70,56 @@
       "path": "scripts/page_library.py",
       "size": 11633,
       "sha256": "ae94a7668fea7e8a7b5ccdc006acefbeee231e75cdca4999944f2200e1731f61"
+    },
+    {
+      "path": "scripts/preflight.py",
+      "sha256": "d5420b4c9a2e86e94b488201fc2462e6c5a2dcc60acdcbc185b714f8bd37bb6d",
+      "size": 6758
+    },
+    {
+      "path": "references/workflow.md",
+      "sha256": "1f554f59c4c9783557e495662b7a6b680d507cf4c956c107699feab3f65e6e45",
+      "size": 4435
+    },
+    {
+      "path": "references/workflow/chart.md",
+      "sha256": "5a08bda003b27d88dcfb7ec429196abd01628f79baa1e11ca94fcea5213325c9",
+      "size": 1320
+    },
+    {
+      "path": "references/workflow/check.md",
+      "sha256": "825950c57356cf464f075ba452d5137cff1c918c35227649e7f326fc1b34543e",
+      "size": 2569
+    },
+    {
+      "path": "references/workflow/example.json",
+      "sha256": "d6a6c869673b4a1dd41f24470512c63ff7d6a548b61897f9e021119f14bff4a0",
+      "size": 1272
+    },
+    {
+      "path": "references/workflow/image.md",
+      "sha256": "3929ac14e98ac77ba27d9a0276ad94790e2584035c91141fdcb3d73313facd17",
+      "size": 1950
+    },
+    {
+      "path": "references/workflow/layout.md",
+      "sha256": "b359c8f6e77cbb9d47c3bba96a35f0daedbc2c7db9fdd0ccd1044c2d5e7872f9",
+      "size": 2084
+    },
+    {
+      "path": "references/workflow/review.md",
+      "sha256": "0e31b3967212e3f27625aeeb9db276f0d358626f9d5c5a10cfbe4cda0d1f6859",
+      "size": 1465
+    },
+    {
+      "path": "references/workflow/text.md",
+      "sha256": "d82339beb0c21968867596c3945b8ea78326646165c5d19eacb5fd8df3f284b0",
+      "size": 1519
+    },
+    {
+      "path": "references/workflow/visual.md",
+      "sha256": "f474d4418198d4cc457e00ef5effc2dad6104706457ecb000ebb4658e5dd6c20",
+      "size": 1009
     }
   ]
 }

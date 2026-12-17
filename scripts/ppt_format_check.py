@@ -23,6 +23,7 @@ from collections import Counter, defaultdict
 from lxml import etree
 from pptx import Presentation
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.util import Length
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 
@@ -110,9 +111,18 @@ def text_need(sh, width=None):
         width_px = sum(tw_px(r.text, r.font.size.pt if r.font.size else 14.0) for r in p.runs)
         sizes = [r.font.size.pt for r in p.runs if r.font.size]
         sz = max(sizes) if sizes else 14.0
-        ls = p.line_spacing if isinstance(p.line_spacing, (int, float)) else 1.0
+        # 行距：spcPts（固定行距）在 python-pptx 里返回 Length，Length 是 int 的子类，
+        # 必须先判 Length——否则 254000 EMU 会被当成 254000 倍行距，溢出量放大成天文数字
+        # （2026-12-06 实测：14 pt 单行文本被估成 9,480,296 px）。
+        ls = p.line_spacing
+        if isinstance(ls, Length):
+            line_h = ls.pt * 1.333
+        elif isinstance(ls, (int, float)):
+            line_h = sz * 1.333 * float(ls)
+        else:
+            line_h = sz * 1.333
         lines = max(1, int(width_px / usable) + (1 if width_px % usable > 1 else 0))
-        need += lines * sz * 1.333 * ls
+        need += lines * line_h
         if p.space_after is not None:
             need += p.space_after.pt * 1.333
     return need
@@ -423,8 +433,13 @@ def main(path, brief=False):
 
         # ---- C8 正文页内容未垂直居中 ----
         if layout_name in BODY_LAYOUTS:
+            # 只算正文内容：页码在 T668（页脚区），把它算进来会让每页都显示「下留白 -51」
+            # （2026-12-06 实测：50 页全部误报，与版面实际无关）。
             body = [sh for sh in geo if sh.height / 9525 >= 10
-                    and sh.top / 9525 >= BODY_TOP - 2]
+                    and sh.top / 9525 >= BODY_TOP - 2
+                    and not (sh.is_placeholder and any(
+                        str(sh.placeholder_format.type).startswith(k)
+                        for k in ("SLIDE_NUMBER", "DATE", "FOOTER", "HEADER")))]
             if body:
                 t_top = min(bbox(sh)[1] for sh in body)
                 t_bot = max(bbox(sh)[3] for sh in body)

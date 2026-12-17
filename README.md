@@ -10,13 +10,23 @@ PPT 输出规范与**默认模板**的**唯一真源**。
 - 规范正文：`references/ppt-format-spec.md`
 - 各设备上的 SKILL 只是本地缓存，靠 `manifest.json` 的版本号与 sha256 判断是否落后
 
+## v2.6 制作流程
+
+从 [制作流程](references/workflow.md) 选择步骤。完整制作沿用 [页面判断卡](references/page-selection.md)，新增 [逐页预检](references/workflow/check.md)。选版命令仍可直接使用旧卡。预检只核对已声明条件，不读取图片像素，也不批准最终交付。
+
+```bash
+python3 scripts/preflight.py references/workflow/example.json
+python3 scripts/preflight.py references/workflow/example.json --stage text
+python3 -B tests/test_workflow.py
+```
+
 ## 仓库结构
 
 ```
 manifest.json                    版本清单（version / released_at / files[].sha256 / dest）
 bootstrap.sh                     新设备一行自举安装（不需要项目目录）
 install.sh                       从本地副本安装（项目 iCloud 已同步时用）
-publish_rules.py                 发布工具：重算 manifest + 推 GitHub
+publish_rules.py                 发布工具：验证已提交内容并推送 main
 assets/
   company-template.pptx          默认模板本体（1.5MB，二进制，受 sha256 管理）
 skill/
@@ -45,22 +55,7 @@ scripts/
 
 ## 发布一次新版本
 
-```bash
-# 1) 改 references/ scripts/ skill/SKILL.md
-# 2) 更新 references/changelog.md
-# 3) 发布（自动重算 manifest 的 sha256 与 version，并推送到 GitHub）
-cd 工具/dtb-ppt-spec
-python3 publish_rules.py --bump 1.1.0 --note "新增XX规则" --push
-```
-
-推送顺序是「先内容文件、最后 manifest.json」，避免客户端在内容未落盘时读到新版本号。
-
-其他命令：
-
-```bash
-python3 publish_rules.py --check    # 只看仓库是否存在、远端版本
-python3 publish_rules.py --push     # 不改版本号，仅同步内容
-```
+更新运行文件与变更记录。先运行 `python3 scripts/validate_release.py --skip-manifest`，再更新清单版本、日期、文件列表、大小和 SHA-256。用 `python3 scripts/validate_release.py` 全量验收，审核差异后将内容与清单一起提交。确认有发布授权并核对 main 的远端基线后快进推送。仓库内的 publish_rules.py 会直接验证并推送 main，不支持只检查或自动升版参数。
 
 ## 新设备安装
 

@@ -1,0 +1,19 @@
+{
+  "pages": [{
+    "page_id": "p01", "revision": 1, "question": "试点如何分工？",
+    "message": "拟由三方共同准备试点", "focus": "三项同期工作",
+    "logic": "parallel", "object_count": 3, "evidence": "synthetic",
+    "constraints": {"editable": true}, "conditions": {"has_roles": true, "same_level_objects": true, "ordered": false},
+    "text": {"revision": 1, "edits": [{
+      "source": "合成例题，段一", "mode": "condense",
+      "before": "现阶段拟仅在东区12家门店进行试点。运营整理名单，培训准备讲义，区域确认排班。",
+      "after": "拟仅在东区12家门店试点。运营整理名单，培训准备讲义，区域确认排班。",
+      "keep": ["拟", "仅", "东区", "12家门店"]
+    }]},
+    "images": {"revision": 1, "items": [], "skip_reason": "职责无需照片"},
+    "layout": {"revision": 1, "options": [
+      {"id":"A", "order":"按角色找产出", "zones":"三列并排，下方共用范围", "forms":["parallel"]},
+      {"id":"B", "order":"先看试点范围，再查职责", "zones":"上方范围，下方三行表", "forms":["table"]}
+    ], "choice":"A", "reason":"同一阶段并行且每方只有一个短动作", "fallback":"增加交付标准后改用表格"}
+  }]
+}

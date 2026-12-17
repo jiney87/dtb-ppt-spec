@@ -56,8 +56,15 @@ def validate(check_manifest=True):
         assert apply_format.map_size(15.5, snap=False) == (None, False, False)
         assert apply_format.map_size(3) == (None, False, False)      # 低于 5 pt 不猜
         assert apply_format.map_size(72) == (None, False, False)     # 高于 60 pt 不猜
+    subprocess.run([sys.executable, "-B", str(ROOT / "tests/test_workflow.py")], check=True)
     if check_manifest:
         manifest = json.loads((ROOT / "manifest.json").read_text())
+        required = {p.relative_to(ROOT).as_posix() for folder in ("scripts", "references", "skill", "assets")
+                    for p in (ROOT / folder).rglob("*") if p.is_file()
+                    and p.suffix in {".py", ".md", ".json", ".pptx"}}
+        listed = [entry["path"] for entry in manifest["files"]]
+        if set(listed) != required or len(set(listed)) != len(listed):
+            raise ValueError(f"Missing, extra or duplicate runtime entries: {required ^ set(listed)}")
         for entry in manifest["files"]:
             data = (ROOT / entry["path"]).read_bytes()
             assert len(data) == entry["size"], entry["path"]

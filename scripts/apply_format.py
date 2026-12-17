@@ -273,11 +273,17 @@ class Applier:
                                 set_ea_font(r._r.get_or_add_rPr())
             self.log["表格"].append(f"p{page} 1×{len(tbl.rows)} 单列表，仅统一字号")
             return
+        # 行高：36/28 是规范下界，不是固定值。原稿按内容留出的行高必须保住，
+        # 否则 433 px 的双行内容表会被压到 64 px（2026-12-06 实测 V1.9 第 12 页）。
         for ri, row in enumerate(tbl.rows):
-            if ri == 0:
-                row.height = to_emu(36)
-            else:
-                row.height = to_emu(28)
+            lb = 36.0 if ri == 0 else 28.0
+            cur_h = row.height / 9525.0 if row.height is not None else 0.0
+            row.height = to_emu(max(lb, cur_h))
+        total_h = sum(r.height for r in tbl.rows)
+        if sh.height != total_h:
+            sh.height = total_h        # 声明高度与行高之和对齐，避免下游按旧值排布
+        for ri, row in enumerate(tbl.rows):
+            is_total = ri > 0 and any(k in row.cells[0].text for k in ("合计", "总计", "小计"))
             for cell in row.cells:
                 has_text = any(p.runs for p in cell.text_frame.paragraphs)
                 if not has_text:
@@ -300,8 +306,8 @@ class Applier:
                             set_solid(r._r.get_or_add_rPr(), "FFFFFF")
                             p.alignment = PP_ALIGN.CENTER
                         else:
-                            if r.font.bold is True and len(r.text.strip()) > 4:
-                                r.font.bold = False   # 数据行误加粗的清掉
+                            if not is_total and r.font.bold is True and len(r.text.strip()) > 4:
+                                r.font.bold = False   # 数据行误加粗的清掉；合计行加粗保留
                             if "color" in self.opts.only:
                                 cur = run_rgb(r)
                                 if cur and cur.upper() in COLOR_MAP:

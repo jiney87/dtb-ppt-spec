@@ -1,13 +1,13 @@
 ---
 spec_id: dtb-ppt-spec
-spec_version: 2.5.0
-updated_at: 2026-12-06
+spec_version: 2.6.0
+updated_at: 2026-12-17
 applies_to: 全部 PPT 材料输出（默认模板 assets/company-template.pptx）
 source_project: 伊利公司模板.pptx（品牌母版）+ 去品牌化咨询式组件库（292页规范/组件）+ DTB项目专项汇报V1.8.pptx（业务基线）
 template_sha256: 73369b887cf190f8c6a140fa6dbe243dcb6f562fd2ca9a06be803b5039f2132f
 ---
 
-# PPT 输出规范（伊利默认模板 + 咨询式组件系统）v2.5.0
+# PPT 输出规范（伊利默认模板 + 咨询式组件系统）v2.6.0
 
 > **适用对象**：所有 PPT 材料（DTB 专项汇报、年度汇报、季度复盘、专项方案、培训课件）
 > **基准模板**：`assets/company-template.pptx`（即《公司模板.pptx》，v1.1 起为唯一默认模板）
